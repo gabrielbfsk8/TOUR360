@@ -1,0 +1,61 @@
+name: Package complete Unity source
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "source-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package-source:
+    name: Build complete source ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and download Git LFS objects
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+
+      - name: Verify panorama assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "Assets/textures (panoramas)"
+          panorama_count="$(find "Assets/textures (panoramas)" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' \\) | wc -l)"
+          if [ "$panorama_count" -eq 0 ]; then
+            echo "No panorama images were found."
+            exit 1
+          fi
+          if grep -RIl '^version https://git-lfs.github.com/spec/v1$' "Assets/textures (panoramas)" | grep -q .; then
+            echo "Git LFS pointer files remain instead of the actual panorama images."
+            exit 1
+          fi
+          echo "Verified $panorama_count panorama image files."
+
+      - name: Create complete Unity source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -qr TOUR360-Unity-Source.zip \
+            Assets Packages ProjectSettings \
+            README.md .gitignore .gitattributes
+          test -s TOUR360-Unity-Source.zip
+
+      - name: Upload downloadable source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOUR360-Unity-Source
+          path: TOUR360-Unity-Source.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach source package to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/source-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: TOUR360-Unity-Source.zip
+          generate_release_notes: true
