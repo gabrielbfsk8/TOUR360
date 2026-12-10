@@ -1,16 +1,26 @@
-# TOUR360
+# TOUR360 — Visita virtual del instituto
 
-Proyecto de visita virtual 360° del instituto, desarrollado con Unity y configurado para experiencias de realidad virtual.
+Proyecto Unity de un recorrido virtual por las instalaciones del instituto mediante fotografías panorámicas de 360°. La escena permite cambiar de ubicación y explorar distintos espacios del centro, como pasillos, escaleras, patios y plantas del edificio.
+
+## Qué contiene
+
+- **Panorámicas 360°** en `Assets/textures (panoramas)/`, con nombres que identifican zonas y recorridos del edificio.
+- **Escena principal**: `Assets/Tour3602.unity`.
+- **Gestor del recorrido**: `Assets/TourManager.cs`, que aplica las panorámicas a la esfera de visualización y permite avanzar entre ellas.
+- **Configuración XR** basada en XR Management, OpenXR y XR Interaction Toolkit.
+- **Materiales, ajustes y dependencias** necesarios para abrir el proyecto en Unity.
 
 ## Requisitos
 
-- **Unity 6000.3.9f1** (versión indicada por el proyecto en `ProjectSettings/ProjectVersion.txt`).
+- Unity **6000.3.9f1**.
 - Git.
-- Git LFS, necesario para descargar los recursos gráficos y otros archivos grandes almacenados mediante LFS.
+- Git LFS: las fotografías panorámicas están almacenadas con Git LFS y deben descargarse para que el recorrido se vea correctamente.
 
-## Descargar el proyecto
+## Descargar el proyecto completo
 
-Clona el repositorio con historial superficial y descarga los objetos LFS:
+No basta con descargar el ZIP normal de GitHub: los archivos gestionados por Git LFS pueden aparecer como pequeños archivos de referencia en vez de como imágenes reales.
+
+La forma recomendada es clonar el repositorio y descargar los objetos LFS:
 
 ```bash
 git lfs install
@@ -19,37 +29,45 @@ cd TOUR360
 git lfs pull
 ```
 
-> Es importante usar Git LFS. Descargar el repositorio como ZIP desde GitHub puede dejar archivos LFS como pequeños archivos de texto de referencia, en lugar de descargar los recursos reales.
+El uso de `--depth 1` evita descargar el historial antiguo, que contiene archivos generados de compilaciones anteriores.
 
-## Abrir en Unity
+## Abrir el recorrido en Unity
 
 1. Abre Unity Hub.
-2. Selecciona **Add** y elige la carpeta clonada.
-3. Abre el proyecto con **Unity 6000.3.9f1**.
-4. Abre la escena `Assets/Tour3602.unity`.
+2. Añade la carpeta `TOUR360` clonada.
+3. Ábrela con Unity **6000.3.9f1**.
+4. En la ventana Project, abre `Assets/Tour3602.unity`.
+5. Espera a que Unity importe los recursos y resuelva los paquetes.
 
-La primera apertura puede tardar mientras Unity importa los recursos y reconstruye los archivos generados.
+Si las panorámicas no aparecen, comprueba que Git LFS esté instalado y ejecuta `git lfs pull` desde la carpeta del proyecto.
 
-## Realidad virtual
+## Controles del recorrido
 
-El proyecto incluye configuración de XR Management, OpenXR y XR Interaction Toolkit. Para probarlo en un visor:
+El script `TourManager.cs` está preparado para avanzar a la siguiente panorámica pulsando el **botón A del mando derecho** del visor XR. El cambio puede incluir una transición de fundido si se ha asignado el CanvasGroup correspondiente en el Inspector.
 
-1. Conecta y configura el visor según las instrucciones de su fabricante.
-2. Comprueba que el runtime OpenXR correspondiente esté activo.
-3. En Unity, revisa **Project Settings → XR Plug-in Management** y la configuración de OpenXR para la plataforma de destino.
-4. Selecciona la plataforma adecuada en **Build Settings**.
+El orden de las ubicaciones depende del orden de las texturas asignadas al array `panoramas` en el componente `TourManager` de la escena.
 
-Para compilar para Android, instala también **Android Build Support**, junto con SDK, NDK y OpenJDK desde Unity Hub.
+## Realidad virtual y compilación
 
-## Estructura principal
+El proyecto incluye OpenXR y XR Interaction Toolkit. La configuración final depende del visor y de la plataforma de destino:
 
-- `Assets/`: escenas, scripts y recursos del proyecto.
-- `Packages/`: dependencias de Unity.
-- `ProjectSettings/`: configuración del proyecto.
-- `Assets/TourManager.cs`: lógica de gestión de las panorámicas.
+- Revisa `Project Settings → XR Plug-in Management`.
+- Comprueba que OpenXR esté habilitado para la plataforma que vayas a utilizar.
+- Para Android, instala desde Unity Hub Android Build Support, Android SDK & NDK Tools y OpenJDK.
 
-## Notas
+## Estructura del repositorio
 
-- No borres `Assets/_Recovery` sin comprobar antes su contenido: puede contener material de recuperación útil.
-- Las carpetas de caché, compilación y copias de seguridad generadas por Unity no son necesarias para abrir el proyecto y no deberían versionarse.
-- Si Unity muestra errores de paquetes, abre **Window → Package Manager** y espera a que termine de resolver las dependencias.
+```text
+Assets/
+  textures (panoramas)/   Fotografías 360° del instituto
+  Tour3602.unity          Escena principal del recorrido
+  TourManager.cs          Cambio de panorámicas y control XR
+Packages/                 Dependencias de Unity
+ProjectSettings/          Configuración del proyecto
+```
+
+## Mantenimiento
+
+Las carpetas de caché, temporales, soluciones de IDE, información de depuración y copias de seguridad de compilaciones no forman parte del recorrido y se excluyen del repositorio mediante `.gitignore`.
+
+Se conserva `Assets/_Recovery` porque contiene escenas de recuperación de Unity; no se elimina como si fuera una caché sin verificar antes que el proyecto no las necesite.
