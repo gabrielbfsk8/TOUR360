@@ -2,25 +2,35 @@
 
 Proyecto Unity de un recorrido virtual por las instalaciones del instituto mediante fotografías panorámicas de 360°. La escena permite cambiar de ubicación y explorar distintos espacios del centro, como pasillos, escaleras, patios y plantas del edificio.
 
-## Qué contiene
+## Qué contiene el proyecto
 
-- **Panorámicas 360°** en `Assets/textures (panoramas)/`, con nombres que identifican zonas y recorridos del edificio.
-- **Escena principal**: `Assets/Tour3602.unity`.
-- **Gestor del recorrido**: `Assets/TourManager.cs`, que aplica las panorámicas a la esfera de visualización y permite avanzar entre ellas.
-- **Configuración XR** basada en XR Management, OpenXR y XR Interaction Toolkit.
-- **Materiales, ajustes y dependencias** necesarios para abrir el proyecto en Unity.
+- **70 fotografías panorámicas** en `Assets/textures (panoramas)/`.
+- **Escena principal:** `Assets/Tour3602.unity`.
+- **Gestor del recorrido:** `Assets/TourManager.cs`.
+- **Configuración XR:** XR Management, OpenXR y XR Interaction Toolkit.
+- **Materiales, recursos, paquetes y ajustes** necesarios para abrir el proyecto en Unity.
 
-## Requisitos
+## Versión de Unity
 
-- Unity **6000.3.9f1**.
-- Git.
-- Git LFS: las fotografías panorámicas están almacenadas con Git LFS y deben descargarse para que el recorrido se vea correctamente.
+El proyecto está preparado para **Unity 6000.3.9f1**. Se recomienda abrirlo con esa versión para evitar conversiones innecesarias.
 
 ## Descargar el proyecto completo
 
-No basta con descargar el ZIP normal de GitHub: los archivos gestionados por Git LFS pueden aparecer como pequeños archivos de referencia en vez de como imágenes reales.
+### Opción 1 — Descargar ZIP desde GitHub
 
-La forma recomendada es clonar el repositorio y descargar los objetos LFS:
+1. Abre el repositorio: https://github.com/gabrielbfsk8/TOUR360
+2. Pulsa **Code → Download ZIP**.
+3. Extrae el ZIP y abre la carpeta desde Unity Hub.
+
+**Importante: incluir los archivos Git LFS.** Las panorámicas y algunos recursos gráficos se almacenan mediante Git LFS. GitHub, por defecto, puede dejar en el ZIP pequeños archivos de referencia en lugar de los archivos originales. Para que **Code → Download ZIP** incluya los recursos reales, un administrador del repositorio debe activar:
+
+`Settings → General → Archives → Include Git LFS objects in archives`
+
+Esta opción hace que las descargas de ZIP consuman ancho de banda de Git LFS. La configuración es del repositorio, no se puede activar modificando un archivo del proyecto.
+
+### Opción 2 — Clonar el proyecto con Git LFS
+
+Si la opción anterior no está activada, esta es la forma fiable de obtener todos los recursos originales:
 
 ```bash
 git lfs install
@@ -29,45 +39,51 @@ cd TOUR360
 git lfs pull
 ```
 
-El uso de `--depth 1` evita descargar el historial antiguo, que contiene archivos generados de compilaciones anteriores.
+El parámetro `--depth 1` descarga solo el último estado del proyecto y evita bajar el historial antiguo.
 
-## Abrir el recorrido en Unity
+### Opción 3 — Paquete completo generado por GitHub Actions
 
-1. Abre Unity Hub.
-2. Añade la carpeta `TOUR360` clonada.
-3. Ábrela con Unity **6000.3.9f1**.
-4. En la ventana Project, abre `Assets/Tour3602.unity`.
-5. Espera a que Unity importe los recursos y resuelva los paquetes.
+El repositorio incluye el flujo **Package complete Unity source** en la pestaña **Actions**. Al ejecutar **Run workflow**, GitHub prepara un ZIP del proyecto con los objetos LFS descargados y lo publica como artefacto de esa ejecución.
 
-Si las panorámicas no aparecen, comprueba que Git LFS esté instalado y ejecuta `git lfs pull` desde la carpeta del proyecto.
+Al crear una etiqueta de versión con el formato `source-vX.Y.Z`, el flujo también adjunta el ZIP completo a una GitHub Release.
 
-## Controles del recorrido
+## Abrir el proyecto
+
+1. Instala Unity **6000.3.9f1** desde Unity Hub.
+2. Añade la carpeta del proyecto a Unity Hub.
+3. Abre la escena `Assets/Tour3602.unity`.
+4. Espera a que Unity importe los recursos y resuelva los paquetes.
+
+Si las fotografías aparecen como archivos pequeños de texto o no se muestran, comprueba que Git LFS haya descargado los objetos reales.
+
+## Controles actuales
 
 El script `TourManager.cs` está preparado para avanzar a la siguiente panorámica pulsando el **botón A del mando derecho** del visor XR. El cambio puede incluir una transición de fundido si se ha asignado el CanvasGroup correspondiente en el Inspector.
 
 El orden de las ubicaciones depende del orden de las texturas asignadas al array `panoramas` en el componente `TourManager` de la escena.
 
-## Realidad virtual y compilación
+## Realidad virtual
 
-El proyecto incluye OpenXR y XR Interaction Toolkit. La configuración final depende del visor y de la plataforma de destino:
+El proyecto incluye XR Management, OpenXR y XR Interaction Toolkit. La configuración y compilación final dependen del visor y de la plataforma de destino. Para compilar para Meta Quest desde Unity, instala Android Build Support, Android SDK & NDK Tools y OpenJDK desde Unity Hub, y revisa la configuración XR de Android.
 
-- Revisa `Project Settings → XR Plug-in Management`.
-- Comprueba que OpenXR esté habilitado para la plataforma que vayas a utilizar.
-- Para Android, instala desde Unity Hub Android Build Support, Android SDK & NDK Tools y OpenJDK.
-
-## Estructura del repositorio
+## Estructura principal
 
 ```text
 Assets/
   textures (panoramas)/   Fotografías 360° del instituto
-  Tour3602.unity          Escena principal del recorrido
-  TourManager.cs          Cambio de panorámicas y control XR
+  Tour3602.unity          Escena principal
+  TourManager.cs          Gestión del recorrido
 Packages/                 Dependencias de Unity
 ProjectSettings/          Configuración del proyecto
+README.md                 Esta documentación
 ```
 
-## Mantenimiento
+## Qué no se incluye
 
-Las carpetas de caché, temporales, soluciones de IDE, información de depuración y copias de seguridad de compilaciones no forman parte del recorrido y se excluyen del repositorio mediante `.gitignore`.
+No se versionan las carpetas de caché y temporales que Unity regenera, como `Library/`, `Temp/`, `Obj/` o `Logs/`. Tampoco se incluyen compilaciones exportadas. Esto reduce el tamaño de la descarga sin eliminar recursos fuente necesarios.
 
-Se conserva `Assets/_Recovery` porque contiene escenas de recuperación de Unity; no se elimina como si fuera una caché sin verificar antes que el proyecto no las necesite.
+Se conserva `Assets/_Recovery` porque contiene material de recuperación de Unity y no se ha eliminado sin verificar su contenido.
+
+## Estado de las compilaciones
+
+Este repositorio contiene el **proyecto fuente Unity**. No se afirma que exista una APK de Meta Quest compilada y probada. Las aplicaciones instalables se publicarán como archivos separados en GitHub Releases cuando se hayan generado y comprobado en un visor.
