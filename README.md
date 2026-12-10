@@ -16,7 +16,11 @@ El proyecto está preparado para **Unity 6000.3.9f1**. Se recomienda abrirlo con
 
 ## Descargar el proyecto completo
 
-### Opción 1 — Descargar ZIP desde GitHub
+### Opción 1 — GitHub Release (recomendada)
+
+Abre la sección [Releases](https://github.com/gabrielbfsk8/TOUR360/releases) y descarga `TOUR360-Unity-Source.zip` de la versión que quieras. El archivo adjunto a una Release no tiene la caducidad automática de los artefactos de GitHub Actions.
+
+### Opción 2 — Descargar ZIP desde GitHub
 
 1. Abre el repositorio: https://github.com/gabrielbfsk8/TOUR360
 2. Pulsa **Code → Download ZIP**.
@@ -28,7 +32,7 @@ El proyecto está preparado para **Unity 6000.3.9f1**. Se recomienda abrirlo con
 
 Esta opción hace que las descargas de ZIP consuman ancho de banda de Git LFS. La configuración es del repositorio, no se puede activar modificando un archivo del proyecto.
 
-### Opción 2 — Clonar el proyecto con Git LFS
+### Opción 3 — Clonar el proyecto con Git LFS
 
 Si la opción anterior no está activada, esta es la forma fiable de obtener todos los recursos originales:
 
@@ -41,11 +45,16 @@ git lfs pull
 
 El parámetro `--depth 1` descarga solo el último estado del proyecto y evita bajar el historial antiguo.
 
-### Opción 3 — Paquete completo generado por GitHub Actions
+## Publicar una nueva versión descargable
 
-El repositorio incluye el flujo **Package complete Unity source** en la pestaña **Actions**. Al ejecutar **Run workflow**, GitHub prepara un ZIP del proyecto con los objetos LFS descargados y lo publica como artefacto de esa ejecución.
+El flujo **Package complete Unity source** está en la pestaña **Actions**. Para publicar una nueva versión permanente:
 
-Al crear una etiqueta de versión con el formato `source-vX.Y.Z`, el flujo también adjunta el ZIP completo a una GitHub Release.
+1. Abre **Actions → Package complete Unity source**.
+2. Pulsa **Run workflow**.
+3. Introduce una etiqueta nueva, por ejemplo `source-v1.1`.
+4. Ejecuta el flujo. Al terminar, el ZIP aparecerá adjunto a una GitHub Release.
+
+También se puede publicar una versión creando una etiqueta con el formato `source-vX.Y.Z`. El flujo descarga los objetos LFS, comprueba que las panorámicas son archivos reales y genera el ZIP de distribución.
 
 ## Abrir el proyecto
 
@@ -75,6 +84,7 @@ Assets/
   TourManager.cs          Gestión del recorrido
 Packages/                 Dependencias de Unity
 ProjectSettings/          Configuración del proyecto
+.github/workflows/        Automatización para empaquetar y publicar
 README.md                 Esta documentación
 ```
 
